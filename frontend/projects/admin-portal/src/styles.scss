@@ -1,0 +1,77 @@
+@use '@angular/material' as mat;
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f8fafc;
+  --text-primary: #1e293b;
+  --text-strong: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --stat-danger-bg: #fff1f2;
+  --stat-danger-border: #fca5a5;
+  --chip-success-bg: #dcfce7;
+  --chip-success-fg: #15803d;
+  --chip-warning-bg: #fef3c7;
+  --chip-warning-fg: #b45309;
+  --modal-backdrop: rgba(15, 23, 42, 0.5);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-page: #0b1120;
+  --bg-surface: #1e293b;
+  --bg-surface-subtle: #0f172a;
+  --text-primary: #e2e8f0;
+  --text-strong: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --stat-danger-bg: rgba(239, 68, 68, 0.14);
+  --stat-danger-border: rgba(248, 113, 113, 0.45);
+  --chip-success-bg: rgba(34, 197, 94, 0.18);
+  --chip-success-fg: #86efac;
+  --chip-warning-bg: rgba(245, 158, 11, 0.18);
+  --chip-warning-fg: #fcd34d;
+  --modal-backdrop: rgba(2, 6, 23, 0.72);
+}
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette
+      ),
+      typography: Roboto,
+      density: 0
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/* Dark-mode compatibility for Bootstrap utility classes used in templates */
+:root[data-theme='dark'] {
+  .bg-white {
+    background-color: var(--bg-surface) !important;
+  }
+
+  .text-muted {
+    color: var(--text-muted) !important;
+  }
+
+  .border-bottom {
+    border-bottom-color: var(--border-color) !important;
+  }
+}
