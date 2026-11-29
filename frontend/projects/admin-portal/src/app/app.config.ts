@@ -1,6 +1,7 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { catchError, firstValueFrom, of } from 'rxjs';
 import {
   MSAL_GUARD_CONFIG,
   MSAL_INSTANCE,
@@ -41,6 +42,17 @@ export const appConfig: ApplicationConfig = {
     },
     MsalService,
     MsalGuard,
-    MsalBroadcastService
+    MsalBroadcastService,
+    provideAppInitializer(() => {
+      const msalService = inject(MsalService);
+      return firstValueFrom(
+        msalService.initialize().pipe(
+          catchError((err) => {
+            console.error('MSAL initialization failed', err);
+            return of(null);
+          })
+        )
+      );
+    })
   ]
 };

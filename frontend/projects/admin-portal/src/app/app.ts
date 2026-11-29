@@ -3,8 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MsalBroadcastService, MsalService } from '@azure/msal-angular';
 import { InteractionStatus } from '@azure/msal-browser';
-import { Subject, filter, takeUntil } from 'rxjs';
+import { Subject, distinctUntilChanged, filter, takeUntil } from 'rxjs';
 import { ApiService } from '../../../shared/api.service';
+import { environment } from '../environments/environment';
 import {
   UserDto,
   OperationsDashboardStatsDto,
@@ -28,6 +29,9 @@ export class App implements OnInit, OnDestroy {
   private msalService = inject(MsalService);
   private msalBroadcastService = inject(MsalBroadcastService);
   private readonly destroying$ = new Subject<void>();
+  private hasLoadedInitialData = false;
+  private isSyncingAuth = false;
+  private hasAttemptedSilentAuth = false;
 
   isAuthenticated = signal<boolean>(false);
   currentUser = signal<UserDto | null>(null);
@@ -77,10 +81,13 @@ export class App implements OnInit, OnDestroy {
   assignedAreaIds: string[] = [];
 
   ngOnInit() {
-    this.msalService.handleRedirectObservable().subscribe();
+    this.msalService.handleRedirectObservable().subscribe({
+      error: (err) => console.error('MSAL redirect error', err)
+    });
 
     this.msalBroadcastService.inProgress$
       .pipe(
+        distinctUntilChanged(),
         filter((status: InteractionStatus) => status === InteractionStatus.None),
         takeUntil(this.destroying$)
       )
@@ -97,25 +104,70 @@ export class App implements OnInit, OnDestroy {
   private syncAuthState() {
     const accounts = this.msalService.instance.getAllAccounts();
     const loggedIn = accounts.length > 0;
-    this.isAuthenticated.set(loggedIn);
 
-    if (loggedIn) {
-      const account = this.msalService.instance.getActiveAccount() ?? accounts[0];
-      this.msalService.instance.setActiveAccount(account);
-      this.userDisplayName.set(account.name || account.username);
-      this.api.getMe().subscribe({
-        next: (user) => this.currentUser.set(user),
-        error: (err) => console.error('Failed to load current user', err)
-      });
-      this.refreshAll();
-    } else {
+    if (!loggedIn) {
+      this.hasLoadedInitialData = false;
+      this.isAuthenticated.set(false);
       this.currentUser.set(null);
       this.userDisplayName.set('');
+      return;
     }
+
+    if (this.hasLoadedInitialData || this.isSyncingAuth || this.hasAttemptedSilentAuth) {
+      return;
+    }
+
+    this.isSyncingAuth = true;
+    this.hasAttemptedSilentAuth = true;
+    const account = this.msalService.instance.getActiveAccount() ?? accounts[0];
+
+    this.msalService
+      .acquireTokenSilent({
+        scopes: [environment.entraConfig.apiScope],
+        account
+      })
+      .pipe(takeUntil(this.destroying$))
+      .subscribe({
+        next: () => {
+          this.msalService.instance.setActiveAccount(account);
+          this.isAuthenticated.set(true);
+          this.userDisplayName.set(account.name || account.username);
+          this.api.getMe().subscribe({
+            next: (user) => {
+              this.currentUser.set(user);
+              this.hasLoadedInitialData = true;
+              this.isSyncingAuth = false;
+              this.refreshAll();
+            },
+            error: (err) => {
+              console.error('Failed to load current user', err);
+              this.isSyncingAuth = false;
+            }
+          });
+        },
+        error: (err) => {
+          console.error('Silent token acquisition failed', err);
+          this.isSyncingAuth = false;
+          this.hasLoadedInitialData = false;
+          this.isAuthenticated.set(false);
+          this.currentUser.set(null);
+          this.userDisplayName.set('');
+          this.msalService.instance.setActiveAccount(null);
+          if (err?.errorCode === 'authority_mismatch') {
+            void this.msalService.instance.clearCache().catch((clearErr) => {
+              console.error('Failed to clear mismatched MSAL cache', clearErr);
+            });
+          }
+        }
+      });
   }
 
   login() {
-    this.msalService.loginRedirect();
+    this.hasAttemptedSilentAuth = false;
+    this.msalService.instance.setActiveAccount(null);
+    this.msalService.loginRedirect({
+      scopes: [environment.entraConfig.apiScope]
+    });
   }
 
   logout() {

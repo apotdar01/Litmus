@@ -15,13 +15,14 @@ import {
   StudentDto,
   OperationsDashboardStatsDto
 } from './models';
+import { environment } from '../admin-portal/src/environments/environment.prod';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
   private http = inject(HttpClient);
-  public apiUrl = 'http://localhost:5000/api';
+  public apiUrl = environment.apiUrl;
 
   private getHeaders(): HttpHeaders {
     return new HttpHeaders({

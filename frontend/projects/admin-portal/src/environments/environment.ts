@@ -1,10 +1,10 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5000/api',
+  apiUrl: 'https://api-prod-tiffin-fqfmecavedb5bncz.centralindia-01.azurewebsites.net/api',
   entraConfig: {
-    clientId: '<YOUR_SPA_CLIENT_ID>',
-    authority: 'https://login.microsoftonline.com/<YOUR_TENANT_ID>',
+    clientId: 'cd921775-309e-4c66-9b65-9aa4a1ff6815',
+    authority: 'https://login.microsoftonline.com/520edfeb-bf28-418b-bb7b-a525b6d76884',
     redirectUri: 'http://localhost:4200',
-    apiScope: 'api://<YOUR_API_CLIENT_ID>/access_as_user'
+    apiScope: 'cd921775-309e-4c66-9b65-9aa4a1ff6815/.default'
   }
 };
