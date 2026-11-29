@@ -20,11 +20,17 @@ if (!string.IsNullOrWhiteSpace(appConfigEndpoint))
     {
         options.Connect(new Uri(appConfigEndpoint), credential)
                .Select(KeyFilter.Any, "tiffin")
+               .ConfigureRefresh(refresh =>
+               {
+                   refresh.Register("KanchhaDai:Sentinel", refreshAll: true)
+                          .SetRefreshInterval(TimeSpan.FromHours(1));
+               })
                .ConfigureKeyVault(kv =>
                {
                    kv.SetCredential(credential);
                });
     });
+    builder.Services.AddAzureAppConfiguration();
 }
 
 // 1. Repository & Database Configuration (Azure SQL or SQLite local)
@@ -107,6 +113,11 @@ var app = builder.Build();
 
 // Auto-migrate and seed sample data on startup
 await app.Services.InitializeDatabaseAsync();
+
+if (!string.IsNullOrWhiteSpace(appConfigEndpoint))
+{
+    app.UseAzureAppConfiguration();
+}
 
 app.UseSwagger();
 app.UseSwaggerUI(c =>
