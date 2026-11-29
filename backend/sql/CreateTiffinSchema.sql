@@ -28,6 +28,7 @@ GO
 
 CREATE TABLE [tiffin].[Users] (
     [Id] uniqueidentifier NOT NULL,
+    [EntraObjectId] nvarchar(64) NULL,
     [PhoneNumber] nvarchar(450) NOT NULL,
     [FullName] nvarchar(max) NOT NULL,
     [Email] nvarchar(max) NOT NULL,

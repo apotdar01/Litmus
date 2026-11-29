@@ -1,14 +1,12 @@
 using Azure.Identity;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
-using Azure.Identity;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration.AzureAppConfiguration;
-using System.Text;
+using Microsoft.Identity.Web;
+using Microsoft.OpenApi;
+using TiffinService.Api.Auth;
 using TiffinService.Api.Hubs;
 using TiffinService.BusinessLogicLayer;
-using TiffinService.BusinessLogicLayer.Options;
 using TiffinService.RepositoryLayer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,26 +36,28 @@ builder.Services.AddBusinessLogicLayer();
 // 3. SignalR for Real-time delivery push
 builder.Services.AddSignalR();
 
-// 4. JWT Authentication
-var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
-builder.Services.Configure<JwtOptions>(jwtSection);
-var jwtOptions = jwtSection.Get<JwtOptions>() ?? new JwtOptions();
-
+// 4. Microsoft Entra ID Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
+    .AddMicrosoftIdentityWebApi(
+        jwtOptions =>
         {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtOptions.Issuer,
-            ValidAudience = jwtOptions.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Secret))
-        };
-    });
+            jwtOptions.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
+                {
+                    var accessToken = context.Request.Query["access_token"];
+                    var path = context.HttpContext.Request.Path;
+                    if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs/delivery"))
+                    {
+                        context.Token = accessToken;
+                    }
+                    return Task.CompletedTask;
+                }
+            };
+        },
+        identityOptions => builder.Configuration.Bind("AzureAd", identityOptions));
 
+builder.Services.AddScoped<IClaimsTransformation, EntraClaimsTransformation>();
 builder.Services.AddAuthorization();
 
 // 5. CORS for Angular applications & Capacitor Web

@@ -1,8 +1,12 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MsalBroadcastService, MsalService } from '@azure/msal-angular';
+import { InteractionStatus } from '@azure/msal-browser';
+import { Subject, filter, takeUntil } from 'rxjs';
 import { ApiService } from '../../../shared/api.service';
 import {
+  UserDto,
   OperationsDashboardStatsDto,
   HubSegregateResultDto,
   RiderDto,
@@ -19,8 +23,15 @@ import {
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
-export class App implements OnInit {
+export class App implements OnInit, OnDestroy {
   private api = inject(ApiService);
+  private msalService = inject(MsalService);
+  private msalBroadcastService = inject(MsalBroadcastService);
+  private readonly destroying$ = new Subject<void>();
+
+  isAuthenticated = signal<boolean>(false);
+  currentUser = signal<UserDto | null>(null);
+  userDisplayName = signal<string>('');
 
   currentTab = signal<'dashboard' | 'hub-segregation' | 'riders' | 'schools' | 'cities'>('dashboard');
 
@@ -66,7 +77,49 @@ export class App implements OnInit {
   assignedAreaIds: string[] = [];
 
   ngOnInit() {
-    this.refreshAll();
+    this.msalService.handleRedirectObservable().subscribe();
+
+    this.msalBroadcastService.inProgress$
+      .pipe(
+        filter((status: InteractionStatus) => status === InteractionStatus.None),
+        takeUntil(this.destroying$)
+      )
+      .subscribe(() => {
+        this.syncAuthState();
+      });
+  }
+
+  ngOnDestroy() {
+    this.destroying$.next();
+    this.destroying$.complete();
+  }
+
+  private syncAuthState() {
+    const accounts = this.msalService.instance.getAllAccounts();
+    const loggedIn = accounts.length > 0;
+    this.isAuthenticated.set(loggedIn);
+
+    if (loggedIn) {
+      const account = this.msalService.instance.getActiveAccount() ?? accounts[0];
+      this.msalService.instance.setActiveAccount(account);
+      this.userDisplayName.set(account.name || account.username);
+      this.api.getMe().subscribe({
+        next: (user) => this.currentUser.set(user),
+        error: (err) => console.error('Failed to load current user', err)
+      });
+      this.refreshAll();
+    } else {
+      this.currentUser.set(null);
+      this.userDisplayName.set('');
+    }
+  }
+
+  login() {
+    this.msalService.loginRedirect();
+  }
+
+  logout() {
+    this.msalService.logoutRedirect();
   }
 
   refreshAll() {

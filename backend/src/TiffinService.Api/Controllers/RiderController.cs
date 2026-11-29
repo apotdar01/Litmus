@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TiffinService.BusinessEntities.DTOs;
 using TiffinService.BusinessLogicLayer.Interfaces;
 
 namespace TiffinService.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class RiderController : ControllerBase
@@ -21,6 +23,7 @@ public class RiderController : ControllerBase
     public async Task<ActionResult<List<RiderDto>>> GetRiders()
         => Ok(await _riderService.GetRidersAsync());
 
+    [Authorize(Roles = "Admin,HubOperator")]
     [HttpPost("assign-areas")]
     public async Task<IActionResult> AssignAreas([FromBody] AssignRiderAreaRequest request)
     {

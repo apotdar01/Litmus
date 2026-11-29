@@ -1,10 +1,11 @@
+using System.Security.Claims;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using TiffinService.BusinessEntities.DTOs;
-using TiffinService.BusinessLogicLayer.Options;
 using TiffinService.BusinessLogicLayer.Services;
+using TiffinService.DataEntities;
 using TiffinService.DataEntities.Context;
+using TiffinService.DataEntities.Entities;
 using TiffinService.RepositoryLayer.Repositories;
 
 namespace TiffinService.Tests;
@@ -20,30 +21,78 @@ public class LayerServicesTests
     }
 
     [Fact]
-    public async Task AuthService_RegisterAndLoginParent_ShouldSucceed()
+    public async Task AuthService_ResolveOrProvisionEntraUser_ShouldAutoProvisionNewUser()
     {
         using var context = GetInMemoryDbContext();
         using var unitOfWork = new UnitOfWork(context);
-        var jwtOptions = Options.Create(new JwtOptions
+        var authService = new AuthService(unitOfWork);
+
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(new[]
         {
-            Secret = "TiffinSuperSecretSigningKeyForEnterpriseAzurePlatform2026!#SecureToken123456",
-            Issuer = "TiffinServiceApi",
-            Audience = "TiffinServiceClients"
-        });
+            new Claim("oid", "entra-oid-001"),
+            new Claim("preferred_username", "ops.admin@contoso.com"),
+            new Claim("name", "Ops Admin"),
+            new Claim("roles", "Admin")
+        }, "Bearer"));
 
-        var tokenService = new TokenService(jwtOptions);
-        var authService = new AuthService(unitOfWork, tokenService);
+        var result = await authService.ResolveOrProvisionEntraUserAsync(principal);
 
-        var registerResult = await authService.RegisterParentAsync(new RegisterParentRequest(
-            "9876543210", "Test Parent", "parent@test.com", "Secret@123", null));
+        result.IsSuccess.Should().BeTrue();
+        result.Data!.EntraObjectId.Should().Be("entra-oid-001");
+        result.Data.Email.Should().Be("ops.admin@contoso.com");
+        result.Data.Role.Should().Be("Admin");
+    }
 
-        registerResult.IsSuccess.Should().BeTrue();
-        registerResult.Data!.Token.Should().NotBeNullOrWhiteSpace();
-        registerResult.Data.Role.Should().Be("Parent");
+    [Fact]
+    public async Task AuthService_ResolveOrProvisionEntraUser_ShouldLinkExistingUserByEmail()
+    {
+        using var context = GetInMemoryDbContext();
+        var existingUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "admin@tiffin.com",
+            FullName = "Operations Admin",
+            PhoneNumber = "9999999999",
+            Role = UserRole.Admin,
+            IsActive = true
+        };
+        context.Users.Add(existingUser);
+        await context.SaveChangesAsync();
 
-        var loginResult = await authService.LoginAsync(new LoginRequest("9876543210", "Secret@123"));
-        loginResult.IsSuccess.Should().BeTrue();
-        loginResult.Data!.UserId.Should().Be(registerResult.Data.UserId);
+        using var unitOfWork = new UnitOfWork(context);
+        var authService = new AuthService(unitOfWork);
+
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(new[]
+        {
+            new Claim("oid", "entra-oid-linked"),
+            new Claim("preferred_username", "admin@tiffin.com"),
+            new Claim("name", "Operations Admin"),
+            new Claim("roles", "Admin")
+        }, "Bearer"));
+
+        var result = await authService.ResolveOrProvisionEntraUserAsync(principal);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Data!.Id.Should().Be(existingUser.Id);
+        result.Data.EntraObjectId.Should().Be("entra-oid-linked");
+    }
+
+    [Fact]
+    public async Task AuthService_ResolveOrProvisionEntraUser_MissingOid_ShouldReturnUnauthorized()
+    {
+        using var context = GetInMemoryDbContext();
+        using var unitOfWork = new UnitOfWork(context);
+        var authService = new AuthService(unitOfWork);
+
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(new[]
+        {
+            new Claim("preferred_username", "no.oid@contoso.com")
+        }, "Bearer"));
+
+        var result = await authService.ResolveOrProvisionEntraUserAsync(principal);
+
+        result.IsSuccess.Should().BeFalse();
+        result.StatusCode.Should().Be(ServiceStatusCode.Unauthorized);
     }
 
     [Fact]

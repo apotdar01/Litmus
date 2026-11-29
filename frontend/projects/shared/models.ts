@@ -1,3 +1,13 @@
+export interface UserDto {
+  id: string;
+  entraObjectId?: string;
+  phoneNumber: string;
+  fullName: string;
+  email: string;
+  role: 'Admin' | 'HubOperator' | 'Rider' | 'Parent';
+  isActive: boolean;
+}
+
 export interface AuthResponse {
   userId: string;
   fullName: string;

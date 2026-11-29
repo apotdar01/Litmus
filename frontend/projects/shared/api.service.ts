@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   AuthResponse,
+  UserDto,
   CityDto,
   AreaDto,
   SchoolDto,
@@ -23,15 +24,18 @@ export class ApiService {
   public apiUrl = 'http://localhost:5000/api';
 
   private getHeaders(): HttpHeaders {
-    const token = localStorage.getItem('tiffin_token');
     return new HttpHeaders({
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {})
+      'Content-Type': 'application/json'
     });
   }
 
   // --- Auth ---
-  login(phoneNumber: string, password: string):Observable<AuthResponse> {
+  getMe(): Observable<UserDto> {
+    return this.http.get<UserDto>(`${this.apiUrl}/auth/me`, { headers: this.getHeaders() });
+  }
+
+  /** @deprecated Legacy phone/password endpoint removed in favor of Entra ID */
+  login(phoneNumber: string, password: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, { phoneNumber, password });
   }
 

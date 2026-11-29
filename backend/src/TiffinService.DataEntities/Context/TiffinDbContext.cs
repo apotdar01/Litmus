@@ -42,7 +42,16 @@ public class TiffinDbContext : DbContext
         // User indexes
         modelBuilder.Entity<User>()
             .HasIndex(u => u.PhoneNumber)
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("[PhoneNumber] <> ''");
+
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.EntraObjectId)
+            .IsUnique()
+            .HasFilter("[EntraObjectId] IS NOT NULL");
+
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Email);
 
         // Student indexes
         modelBuilder.Entity<Student>()

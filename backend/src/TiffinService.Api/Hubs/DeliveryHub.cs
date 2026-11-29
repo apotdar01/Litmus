@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace TiffinService.Api.Hubs;
 
+[Authorize]
 public class DeliveryHub : Hub
 {
     public async Task JoinStudentGroup(string studentId)

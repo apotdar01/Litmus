@@ -7,19 +7,11 @@ public static class AuthMappings
 {
     public static UserDto ToDto(this User user) => new(
         Id: user.Id,
+        EntraObjectId: user.EntraObjectId,
         PhoneNumber: user.PhoneNumber,
         FullName: user.FullName,
         Email: user.Email,
         Role: user.Role.ToString(),
         IsActive: user.IsActive
-    );
-
-    public static AuthResponse ToAuthResponse(this User user, string token, Guid? profileId) => new(
-        UserId: user.Id,
-        FullName: user.FullName,
-        PhoneNumber: user.PhoneNumber,
-        Role: user.Role.ToString(),
-        Token: token,
-        ProfileId: profileId
     );
 }

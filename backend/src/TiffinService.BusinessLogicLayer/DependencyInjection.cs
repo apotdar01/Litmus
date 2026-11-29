@@ -8,7 +8,6 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddBusinessLogicLayer(this IServiceCollection services)
     {
-        services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IQrService, QrService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IManifestService, ManifestService>();

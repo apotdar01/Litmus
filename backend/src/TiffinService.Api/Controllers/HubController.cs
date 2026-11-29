@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TiffinService.BusinessEntities.DTOs;
 using TiffinService.BusinessLogicLayer.Interfaces;
 
 namespace TiffinService.Api.Controllers;
 
+[Authorize(Roles = "Admin,HubOperator")]
 [ApiController]
 [Route("api/[controller]")]
 public class HubController : ControllerBase
