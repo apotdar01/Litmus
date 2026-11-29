@@ -1,0 +1,451 @@
+.parent-shell {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f8fafc;
+}
+
+.parent-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-ring {
+  font-size: 26px;
+  background: #fef3c7;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.parent-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sub-phone {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.btn-enroll {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Student Selector Pills */
+.student-selector-bar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #ffffff;
+  overflow-x: auto;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.child-pill {
+  background: #f1f5f9;
+  color: #475569;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.child-pill.active {
+  background: #ea580c;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Tabs */
+.parent-tabs {
+  display: flex;
+  background: #ffffff;
+  padding: 4px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.parent-tabs button {
+  flex: 1;
+  padding: 10px;
+  font-size: 13px;
+  background: transparent;
+  color: #64748b;
+}
+
+.parent-tabs button.active {
+  color: #ea580c;
+  font-weight: 700;
+  border-bottom: 2px solid #ea580c;
+  border-radius: 0;
+}
+
+.parent-content {
+  flex: 1;
+  padding: 16px;
+}
+
+/* Cards */
+.card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  margin-bottom: 14px;
+}
+
+.sub-text {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Alert Banner */
+.alert-banner {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.alert-icon {
+  font-size: 24px;
+}
+
+.alert-body strong {
+  color: #9a3412;
+  font-size: 14px;
+}
+
+.alert-body p {
+  font-size: 12px;
+  color: #c2410c;
+  margin: 4px 0 8px 0;
+}
+
+.btn-renew-now {
+  background: #ea580c;
+  color: #ffffff;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+/* Student Card */
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.school-tag {
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.student-card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 4px 0 2px 0;
+}
+
+.balance-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+
+.balance-num {
+  font-size: 22px;
+  font-weight: 900;
+  color: #16a34a;
+}
+
+.balance-label {
+  font-size: 10px;
+  color: #15803d;
+  font-weight: 600;
+}
+
+/* Stepper */
+.journey-card h3 {
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-item {
+  display: flex;
+  gap: 12px;
+  position: relative;
+}
+
+.step-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: 12px;
+  bottom: -12px;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.step-item.completed:not(:last-child)::after {
+  background: #22c55e;
+}
+
+.step-node {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.step-item.completed .step-node {
+  background: #22c55e;
+  color: #ffffff;
+}
+
+.step-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.step-text strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.step-text span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.absence-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.absence-notice p {
+  font-size: 12px;
+  color: #0369a1;
+  margin-top: 2px;
+}
+
+/* Absence Card */
+.absence-card h4 {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.absence-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.absence-row input {
+  flex: 1;
+}
+
+.btn-mark-absent {
+  background: #f97316;
+  color: #ffffff;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+/* Subscription Meter */
+.meal-meter {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.meter-circle {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 4px solid #ea580c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.meter-circle .large-num {
+  font-size: 26px;
+  font-weight: 900;
+  color: #ea580c;
+}
+
+.meter-circle .sub-label {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.meter-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.badge-active {
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.btn-primary-large {
+  width: 100%;
+  background: #ea580c;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px;
+}
+
+/* Printable Badge */
+.printable-badge {
+  background: #ffffff;
+  border: 2px dashed #0f172a;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 20px 0;
+  text-align: center;
+}
+
+.badge-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.badge-logo {
+  font-weight: 900;
+  font-size: 16px;
+}
+
+.badge-school {
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.qr-image {
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.badge-footer {
+  margin-top: 10px;
+}
+
+.student-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.class-text {
+  font-size: 13px;
+  color: #475569;
+  margin: 2px 0 6px 0;
+}
+
+.token-id {
+  font-family: monospace;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.btn-print {
+  width: 100%;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 12px;
+  font-size: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.form-row-2 {
+  display: flex;
+  gap: 10px;
+}
+
+.form-row-2 .form-group {
+  flex: 1;
+}

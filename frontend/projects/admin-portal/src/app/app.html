@@ -1,0 +1,403 @@
+<div class="admin-layout">
+  <!-- Top Header -->
+  <header class="top-nav">
+    <div class="brand">
+      <div class="logo-box">🍱</div>
+      <div>
+        <h1>TiffinAdmin Hub</h1>
+        <span class="sub">Central Logistics & Segregation Management</span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-links">
+      <button [class.active]="currentTab() === 'dashboard'" (click)="currentTab.set('dashboard')">
+        📊 Operations Room
+      </button>
+      <button [class.active]="currentTab() === 'hub-segregation'" (click)="currentTab.set('hub-segregation')">
+        🏷️ Hub QR Segregation
+      </button>
+      <button [class.active]="currentTab() === 'riders'" (click)="currentTab.set('riders')">
+        🏍️ Riders & Routes
+      </button>
+      <button [class.active]="currentTab() === 'schools'" (click)="currentTab.set('schools')">
+        🏫 Schools & Hubs
+      </button>
+      <button [class.active]="currentTab() === 'cities'" (click)="currentTab.set('cities')">
+        🏙️ Cities & Areas
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn-primary" (click)="triggerManifestGeneration()">
+        ⚡ Run Daily Manifest
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="content-container">
+
+    <!-- KPI Metrics Banner -->
+    @if (stats(); as s) {
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Active Students</div>
+          <div class="stat-value text-blue">{{ s.totalActiveStudents }}</div>
+          <div class="stat-sub">Across all schools</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Scheduled Today</div>
+          <div class="stat-value">{{ s.totalScheduledToday }}</div>
+          <div class="stat-sub">{{ s.totalAbsentToday }} marked absent</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Home Picked</div>
+          <div class="stat-value text-amber">{{ s.totalCollectedFromHome }}</div>
+          <div class="stat-sub">By area riders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">At Collection Hub</div>
+          <div class="stat-value text-purple">{{ s.totalAtCollectionHub }}</div>
+          <div class="stat-sub">Awaiting school sort</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sorted School-Wise</div>
+          <div class="stat-value text-indigo">{{ s.totalSortedForSchool }}</div>
+          <div class="stat-sub">In school crates</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Delivered at School</div>
+          <div class="stat-value text-green">{{ s.totalDeliveredToSchool }}</div>
+          <div class="stat-sub">Before lunch bell</div>
+        </div>
+        @if (s.subscriptionsExpiringSoonCount > 0) {
+          <div class="stat-card highlight-danger">
+            <div class="stat-label">Low Balance Alert</div>
+            <div class="stat-value text-red">{{ s.subscriptionsExpiringSoonCount }}</div>
+            <div class="stat-sub">≤ 3 meals left</div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- TAB 1: DASHBOARD -->
+    @if (currentTab() === 'dashboard') {
+      <section class="card panel">
+        <div class="panel-header">
+          <h2>Today's Live Delivery Lifecycle</h2>
+          <button class="btn-outline" (click)="refreshAll()">🔄 Refresh Live Data</button>
+        </div>
+
+        <div class="pipeline-flow">
+          <div class="step-card">
+            <span class="step-badge">Phase 1</span>
+            <h3>Home Doorstep Collection</h3>
+            <p>Area riders collect fresh hot tiffins from homes and scan box QR stickers.</p>
+            <div class="count-tag">{{ stats()?.totalCollectedFromHome || 0 }} Collected</div>
+          </div>
+          <div class="flow-arrow">➔</div>
+          <div class="step-card">
+            <span class="step-badge">Phase 2</span>
+            <h3>Hub Inward Batching</h3>
+            <p>Riders deposit all area tiffins at the central sorting hub.</p>
+            <div class="count-tag">{{ stats()?.totalAtCollectionHub || 0 }} At Hub</div>
+          </div>
+          <div class="flow-arrow">➔</div>
+          <div class="step-card">
+            <span class="step-badge">Phase 3</span>
+            <h3>QR School Segregation</h3>
+            <p>High-speed barcode scanner sorts tiffins into dedicated school crates.</p>
+            <div class="count-tag">{{ stats()?.totalSortedForSchool || 0 }} Sorted</div>
+          </div>
+          <div class="flow-arrow">➔</div>
+          <div class="step-card">
+            <span class="step-badge">Phase 4</span>
+            <h3>School Lunch Delivery</h3>
+            <p>Delivery riders rush sorted crates to school reception/lunch tables.</p>
+            <div class="count-tag">{{ stats()?.totalDeliveredToSchool || 0 }} Delivered</div>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- TAB 2: HUB SEGREGATION STATION -->
+    @if (currentTab() === 'hub-segregation') {
+      <section class="segregation-station">
+        <div class="station-header">
+          <div>
+            <h2>⚡ Central Hub QR Segregation Desk</h2>
+            <p>Scan each tiffin box QR code to instantly display the target school crate.</p>
+          </div>
+          <div class="hub-selector">
+            <label>Current Hub:</label>
+            <select [(ngModel)]="selectedHubId" (change)="loadHubSummary()">
+              @for (h of hubs(); track h.id) {
+                <option [value]="h.id">{{ h.name }} ({{ h.code }})</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- High Speed Scan Console -->
+        <div class="scanner-console">
+          <form (submit)="processScan(); $event.preventDefault()" class="scan-bar">
+            <input 
+              type="text" 
+              [(ngModel)]="scanInput" 
+              name="scanInput"
+              placeholder="Scan or enter Tiffin QR token (e.g. TIF_AARAV_STXAV_01)..." 
+              autofocus 
+              class="scan-input"
+            />
+            <button type="submit" class="btn-primary btn-large">⚡ Scan & Sort</button>
+          </form>
+
+          <!-- Result Display Card -->
+          @if (lastScanResult(); as res) {
+            <div class="sort-decision-box" [class.success]="res.success">
+              <div class="school-banner">
+                <span class="crate-label">{{ res.schoolCrateLabel }}</span>
+                <h1 class="school-title">{{ res.schoolName }}</h1>
+                <span class="school-code">{{ res.schoolCode }}</span>
+              </div>
+              <div class="student-meta">
+                <div><strong>Student:</strong> {{ res.studentName }}</div>
+                <div><strong>Grade:</strong> {{ res.gradeSection }}</div>
+                <div><strong>Drop Location:</strong> {{ res.dropLocation }}</div>
+                <div class="running-count">Total Sorted for School Today: <strong>{{ res.totalSortedForSchoolToday }}</strong></div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- School Progress Summary Table -->
+        <div class="card" style="margin-top: 24px;">
+          <h3 style="margin-bottom: 12px;">School Crate Accumulation Progress</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>School Name</th>
+                <th>School Code</th>
+                <th>Expected Today</th>
+                <th>At Hub</th>
+                <th>Sorted in Crates</th>
+                <th>Delivered</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of hubSummary(); track row.schoolId) {
+                <tr>
+                  <td><strong>{{ row.schoolName }}</strong></td>
+                  <td><span class="badge">{{ row.schoolCode }}</span></td>
+                  <td>{{ row.totalExpected }}</td>
+                  <td>{{ row.atHub }}</td>
+                  <td><strong style="color: #4f46e5;">{{ row.sorted }}</strong></td>
+                  <td><strong style="color: #10b981;">{{ row.delivered }}</strong></td>
+                  <td>
+                    @if (row.sorted === row.totalExpected && row.totalExpected > 0) {
+                      <span class="badge-success">Ready for Dispatch</span>
+                    } @else {
+                      <span class="badge-warning">Sorting in Progress</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- TAB 3: RIDERS & ROUTES -->
+    @if (currentTab() === 'riders') {
+      <section class="card panel">
+        <div class="panel-header">
+          <h2>Riders & Area Allocation</h2>
+          <span class="sub">Assign riders to specific cities and pickup areas</span>
+        </div>
+
+        <!-- Onboard Rider Form -->
+        <div class="inline-form-box">
+          <h3>Onboard New Rider</h3>
+          <div class="form-row">
+            <input type="text" [(ngModel)]="newRiderPhone" placeholder="Mobile (e.g. 9820011111)" />
+            <input type="text" [(ngModel)]="newRiderName" placeholder="Full Name" />
+            <input type="text" [(ngModel)]="newRiderVehicle" placeholder="Vehicle No. (MH-02-...)" />
+            <select [(ngModel)]="newRiderCityId">
+              @for (c of cities(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+            <button class="btn-primary" (click)="submitRider()">Add Rider</button>
+          </div>
+        </div>
+
+        <!-- Riders List -->
+        <table class="data-table" style="margin-top: 16px;">
+          <thead>
+            <tr>
+              <th>Rider Name</th>
+              <th>Phone</th>
+              <th>Vehicle</th>
+              <th>Type</th>
+              <th>Assigned Areas</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of riders(); track r.id) {
+              <tr>
+                <td><strong>{{ r.fullName }}</strong></td>
+                <td>{{ r.phoneNumber }}</td>
+                <td>{{ r.vehicleNumber || 'N/A' }}</td>
+                <td><span class="badge">{{ r.riderType }}</span></td>
+                <td>
+                  @for (a of r.assignedAreas; track a.id) {
+                    <span class="tag">{{ a.name }}</span>
+                  }
+                  @if (r.assignedAreas.length === 0) {
+                    <span style="color: #94a3b8; font-size: 13px;">No area assigned</span>
+                  }
+                </td>
+                <td>
+                  <button class="btn-outline btn-sm" (click)="openAreaAssignment(r)">
+                    Assign Areas
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    <!-- TAB 4: SCHOOLS & HUBS -->
+    @if (currentTab() === 'schools') {
+      <section class="card panel">
+        <div class="panel-header">
+          <h2>Schools & Collection Hubs</h2>
+        </div>
+
+        <div class="inline-form-box">
+          <h3>Register New School</h3>
+          <div class="form-grid">
+            <input type="text" [(ngModel)]="newSchoolName" placeholder="School Name" />
+            <input type="text" [(ngModel)]="newSchoolCode" placeholder="Code (e.g. DPS-01)" />
+            <select [(ngModel)]="newSchoolCityId">
+              @for (c of cities(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+            <input type="text" [(ngModel)]="newSchoolAddress" placeholder="Address" />
+            <input type="text" [(ngModel)]="newSchoolContact" placeholder="Contact Person" />
+            <input type="text" [(ngModel)]="newSchoolPhone" placeholder="Contact Phone" />
+            <input type="text" [(ngModel)]="newSchoolDropLocation" placeholder="Drop Location" />
+            <button class="btn-primary" (click)="submitSchool()">Save School</button>
+          </div>
+        </div>
+
+        <table class="data-table" style="margin-top: 20px;">
+          <thead>
+            <tr>
+              <th>School Code</th>
+              <th>Name</th>
+              <th>City</th>
+              <th>Lunch Window</th>
+              <th>Drop Location</th>
+              <th>Students</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of schools(); track s.id) {
+              <tr>
+                <td><span class="badge">{{ s.code }}</span></td>
+                <td><strong>{{ s.name }}</strong></td>
+                <td>{{ s.cityName }}</td>
+                <td>{{ s.lunchStartTime }} - {{ s.lunchEndTime }}</td>
+                <td>{{ s.dropLocation }}</td>
+                <td>{{ s.studentCount }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    <!-- TAB 5: CITIES & AREAS -->
+    @if (currentTab() === 'cities') {
+      <section class="card panel">
+        <div class="panel-header">
+          <h2>Cities & Operational Areas</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <!-- Add City -->
+          <div class="inline-form-box">
+            <h3>Add City</h3>
+            <div class="form-row">
+              <input type="text" [(ngModel)]="newCityName" placeholder="City Name" />
+              <input type="text" [(ngModel)]="newCityState" placeholder="State" />
+              <button class="btn-primary" (click)="submitCity()">Add City</button>
+            </div>
+            <ul class="simple-list" style="margin-top: 12px;">
+              @for (c of cities(); track c.id) {
+                <li><strong>{{ c.name }}</strong> ({{ c.state }}) - {{ c.areaCount }} Areas</li>
+              }
+            </ul>
+          </div>
+
+          <!-- Add Area -->
+          <div class="inline-form-box">
+            <h3>Add Area / Zone</h3>
+            <div class="form-row">
+              <select [(ngModel)]="newAreaCityId">
+                @for (c of cities(); track c.id) {
+                  <option [value]="c.id">{{ c.name }}</option>
+                }
+              </select>
+              <input type="text" [(ngModel)]="newAreaName" placeholder="Area Name" />
+              <input type="text" [(ngModel)]="newAreaPostalCode" placeholder="Pincode" />
+              <button class="btn-primary" (click)="submitArea()">Add Area</button>
+            </div>
+            <ul class="simple-list" style="margin-top: 12px;">
+              @for (a of areas(); track a.id) {
+                <li><strong>{{ a.name }}</strong> ({{ a.cityName }}) - {{ a.studentCount }} Students</li>
+              }
+            </ul>
+          </div>
+        </div>
+      </section>
+    }
+
+  </main>
+
+  <!-- Area Assignment Modal Dialog -->
+  @if (selectedRiderForAssignment(); as r) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <h3>Assign Pickup Areas to {{ r.fullName }}</h3>
+        <p class="sub">Rider will see and collect tiffins for all selected areas:</p>
+        
+        <div class="checkbox-grid" style="margin: 16px 0;">
+          @for (a of areas(); track a.id) {
+            <label class="check-item">
+              <input 
+                type="checkbox" 
+                [checked]="assignedAreaIds.includes(a.id)" 
+                (change)="toggleAreaSelection(a.id)" 
+              />
+              <span>{{ a.name }} ({{ a.cityName }})</span>
+            </label>
+          }
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-outline" (click)="selectedRiderForAssignment.set(null)">Cancel</button>
+          <button class="btn-primary" (click)="saveAreaAssignment()">Save Assignment</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

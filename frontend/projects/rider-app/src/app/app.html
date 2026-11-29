@@ -1,0 +1,235 @@
+<div class="rider-shell">
+  <!-- Top App Bar -->
+  <header class="rider-header">
+    <div class="rider-info">
+      <div class="rider-avatar">🏍️</div>
+      <div>
+        <h2>{{ activeRider()?.fullName || 'Rider' }}</h2>
+        <span class="rider-sub">{{ activeRider()?.vehicleNumber || 'No vehicle' }}</span>
+      </div>
+    </div>
+    
+    <!-- Quick Rider Selector for Demo/Multi-device -->
+    <div class="rider-switch">
+      <select [ngModel]="activeRider()?.id" (ngModelChange)="switchRider($event)">
+        @for (r of riders(); track r.id) {
+          <option [value]="r.id">{{ r.fullName }} ({{ r.assignedAreas[0]?.name || 'Unassigned' }})</option>
+        }
+      </select>
+    </div>
+  </header>
+
+  <!-- Route / Shift Banner -->
+  <div class="shift-banner">
+    <div class="shift-stat">
+      <span class="label">Assigned Area</span>
+      <span class="val">{{ activeRider()?.assignedAreas?.[0]?.name || 'All Assigned' }}</span>
+    </div>
+    <div class="shift-stat">
+      <span class="label">Today's Pickups</span>
+      <span class="val text-green">{{ collectedCount }} / {{ totalPickups }}</span>
+    </div>
+  </div>
+
+  <!-- Mobile Tab Navigation -->
+  <nav class="rider-tabs">
+    <button [class.active]="currentTab() === 'pickups'" (click)="currentTab.set('pickups'); loadPickups()">
+      🏠 Home Pickups
+    </button>
+    <button [class.active]="currentTab() === 'hub-drop'" (click)="currentTab.set('hub-drop')">
+      🏢 Hub Drop
+    </button>
+    <button [class.active]="currentTab() === 'school-delivery'" (click)="currentTab.set('school-delivery'); loadSchoolDispatches()">
+      🏫 School Drop
+    </button>
+  </nav>
+
+  <!-- CONTENT -->
+  <main class="rider-content">
+    
+    <!-- TAB 1: HOME PICKUPS (LEG 1) -->
+    @if (currentTab() === 'pickups') {
+      <div class="pickups-list">
+        @if (pickups().length === 0) {
+          <div class="empty-state">
+            <span style="font-size: 40px;">📦</span>
+            <p>No active pickups scheduled for your area right now.</p>
+            <button class="btn-refresh" (click)="loadPickups()">Refresh Manifest</button>
+          </div>
+        }
+
+        @for (item of pickups(); track item.deliveryId) {
+          <div class="pickup-card" [class.collected]="item.status === 'CollectedFromHome'">
+            <div class="card-head">
+              <div>
+                <span class="school-pill">{{ item.schoolCode }}</span>
+                <h3 class="student-name">{{ item.studentName }}</h3>
+                <span class="grade-label">{{ item.gradeSection }}</span>
+              </div>
+              <div>
+                @if (item.status === 'CollectedFromHome') {
+                  <span class="status-badge collected">✔ Picked</span>
+                } @else if (item.status === 'PickupFailed') {
+                  <span class="status-badge failed">❌ Locked</span>
+                } @else {
+                  <span class="status-badge scheduled">⏳ Pending</span>
+                }
+              </div>
+            </div>
+
+            <div class="address-box">
+              <span class="pin-icon">📍</span>
+              <p>{{ item.homeAddress }}</p>
+            </div>
+            @if (item.landmark) {
+              <div class="landmark">Landmark: {{ item.landmark }}</div>
+            }
+
+            <div class="parent-info">
+              <span>Parent: <strong>{{ item.parentName }}</strong></span>
+              <a [href]="'tel:' + item.parentPhone" class="btn-call">📞 Call</a>
+            </div>
+
+            @if (item.status === 'Scheduled') {
+              <div class="card-actions">
+                <button class="btn-scan" (click)="openScanner(item)">
+                  📸 Scan Tiffin QR
+                </button>
+                <button class="btn-door-locked" (click)="markDoorLocked(item)">
+                  🚪 Locked
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- TAB 2: HUB DROP-OFF (LEG 2) -->
+    @if (currentTab() === 'hub-drop') {
+      <div class="hub-drop-panel">
+        <div class="hub-summary-card">
+          <h3>Collection Center Handover</h3>
+          <p class="sub-text">Hand over all collected student tiffins at the designated sorting hub.</p>
+
+          <div class="collected-counter">
+            <span class="number">{{ collectedCount }}</span>
+            <span class="text">Tiffins Ready for Hub Handover</span>
+          </div>
+
+          <div class="form-group" style="margin-top: 16px;">
+            <label>Select Destination Hub:</label>
+            <select [(ngModel)]="selectedHubId">
+              @for (h of hubs(); track h.id) {
+                <option [value]="h.id">{{ h.name }} ({{ h.code }})</option>
+              }
+            </select>
+          </div>
+
+          <button class="btn-submit-hub" (click)="submitBatchToHub()" [disabled]="collectedCount === 0">
+            🏢 Deposit All at Hub
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- TAB 3: SCHOOL DELIVERY (LEG 3) -->
+    @if (currentTab() === 'school-delivery') {
+      <div class="school-dispatch-list">
+        <h3>Sorted School Crates Ready for Delivery</h3>
+        <p class="sub-text">Collect crates sorted by the hub and deliver to respective schools before lunch bell.</p>
+
+        @if (schoolDispatches().length === 0) {
+          <div class="empty-state">
+            <span style="font-size: 40px;">🚚</span>
+            <p>No crates currently awaiting school delivery.</p>
+            <button class="btn-refresh" (click)="loadSchoolDispatches()">Refresh Status</button>
+          </div>
+        }
+
+        @for (s of schoolDispatches(); track s.schoolId) {
+          <div class="crate-card">
+            <div class="crate-header">
+              <span class="school-tag">{{ s.schoolCode }}</span>
+              <h4>{{ s.schoolName }}</h4>
+            </div>
+            
+            <div class="crate-body">
+              <div class="meta-row">
+                <span>Drop Location:</span>
+                <strong>{{ s.dropLocation }}</strong>
+              </div>
+              <div class="meta-row">
+                <span>Tiffins in Crate:</span>
+                <strong class="text-green" style="font-size: 18px;">{{ s.readyTiffinsCount }} meals</strong>
+              </div>
+            </div>
+
+            <button class="btn-deliver-school" (click)="openSchoolDeliveryModal(s)">
+              ✅ Mark Delivered to School
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+  </main>
+
+  <!-- QR SCANNER MODAL -->
+  @if (isScanning(); as scan) {
+    <div class="modal-backdrop">
+      <div class="scan-modal">
+        <div class="scan-header">
+          <h3>Scan Tiffin QR Box</h3>
+          <button class="btn-close" (click)="isScanning.set(false)">✖</button>
+        </div>
+
+        <p class="modal-desc">
+          Scan the QR sticker affixed to <strong>{{ activePickupForScan()?.studentName }}</strong>'s tiffin box:
+        </p>
+
+        <!-- QR Scanner Simulator & Camera Box -->
+        <div class="scanner-viewfinder">
+          <div class="laser-line"></div>
+          <span class="qr-target-icon">🍱</span>
+        </div>
+
+        <div class="input-group">
+          <label>Scanned QR Token:</label>
+          <input type="text" [(ngModel)]="manualQrInput" placeholder="TIF_..." />
+        </div>
+
+        <div class="scan-actions">
+          <button class="btn-confirm-pickup" (click)="confirmPickupScan()">
+            ✔ Confirm Doorstep Pickup
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- SCHOOL DELIVERY CONFIRM MODAL -->
+  @if (deliveringSchool(); as ds) {
+    <div class="modal-backdrop">
+      <div class="scan-modal">
+        <div class="scan-header">
+          <h3>Confirm School Delivery</h3>
+          <button class="btn-close" (click)="deliveringSchool.set(null)">✖</button>
+        </div>
+
+        <p class="modal-desc">
+          Delivering <strong>{{ ds.readyTiffinsCount }}</strong> tiffins to <strong>{{ ds.schoolName }}</strong>:
+        </p>
+
+        <div class="input-group">
+          <label>Handed over to (School Staff / Receptionist):</label>
+          <input type="text" [(ngModel)]="receiverNameInput" placeholder="e.g. Desk Security Pawar" />
+        </div>
+
+        <button class="btn-confirm-pickup" (click)="confirmSchoolDelivery()">
+          ✔ Confirm Delivery & Notify Parents
+        </button>
+      </div>
+    </div>
+  }
+</div>

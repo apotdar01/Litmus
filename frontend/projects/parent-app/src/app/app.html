@@ -1,0 +1,316 @@
+<div class="parent-shell">
+  <!-- Parent Header -->
+  <header class="parent-header">
+    <div class="header-user">
+      <div class="avatar-ring">👩‍👧</div>
+      <div>
+        <h2>{{ parentName() }}</h2>
+        <span class="sub-phone">📞 {{ parentPhone() }}</span>
+      </div>
+    </div>
+    <button class="btn-enroll" (click)="currentTab.set('register')">+ Enroll Child</button>
+  </header>
+
+  <!-- Student Selector Pills -->
+  @if (students().length > 0) {
+    <div class="student-selector-bar">
+      @for (s of students(); track s.id) {
+        <button 
+          class="child-pill" 
+          [class.active]="selectedStudent()?.id === s.id"
+          (click)="selectStudent(s)"
+        >
+          🎒 {{ s.fullName }}
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Mobile Tab Navigation -->
+  <nav class="parent-tabs">
+    <button [class.active]="currentTab() === 'tracker'" (click)="currentTab.set('tracker')">
+      📍 Today's Tiffin
+    </button>
+    <button [class.active]="currentTab() === 'subscription'" (click)="currentTab.set('subscription')">
+      💳 Meals & Leave
+    </button>
+    <button [class.active]="currentTab() === 'qr-badge'" (click)="currentTab.set('qr-badge')">
+      🏷️ Box QR Tag
+    </button>
+  </nav>
+
+  <!-- CONTENT -->
+  <main class="parent-content">
+    
+    @if (selectedStudent(); as student) {
+
+      <!-- TAB 1: TRACKER -->
+      @if (currentTab() === 'tracker') {
+        
+        <!-- Low Balance Alert Banner -->
+        @if (student.activeSubscription?.isLowBalance) {
+          <div class="alert-banner">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-body">
+              <strong>Low Tiffin Balance Reminder</strong>
+              <p>Only {{ student.activeSubscription?.remainingDays }} meal(s) left in your monthly plan. Renew now to avoid delivery disruption!</p>
+              <button class="btn-renew-now" (click)="renewSubscription()">⚡ Renew 22 Meals (₹2,200)</button>
+            </div>
+          </div>
+        }
+
+        <!-- School & Child Info Card -->
+        <div class="card student-card">
+          <div class="card-top">
+            <div>
+              <span class="school-tag">{{ student.schoolCode }}</span>
+              <h3>{{ student.fullName }}</h3>
+              <p class="sub-text">{{ student.schoolName }} • {{ student.gradeSection }}</p>
+            </div>
+            <div class="balance-badge">
+              <span class="balance-num">{{ student.activeSubscription?.remainingDays || 0 }}</span>
+              <span class="balance-label">Meals Left</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Live Delivery Journey Stepper -->
+        <div class="card journey-card">
+          <h3>Today's Tiffin Journey</h3>
+          
+          @if (student.todayDelivery?.status === 'AbsentByParent') {
+            <div class="absence-notice">
+              <span style="font-size: 28px;">🏖️</span>
+              <div>
+                <strong>Marked Absent / Holiday Today</strong>
+                <p>Tiffin will not be collected today. Your meal credit has been preserved!</p>
+              </div>
+            </div>
+          } @else {
+            <div class="stepper">
+              
+              <!-- Step 1: Scheduled -->
+              <div class="step-item completed">
+                <div class="step-node">✔</div>
+                <div class="step-text">
+                  <strong>Manifest Scheduled</strong>
+                  <span>Morning collection route assigned</span>
+                </div>
+              </div>
+
+              <!-- Step 2: Collected from Home -->
+              <div class="step-item" [class.completed]="student.todayDelivery?.status === 'CollectedFromHome' || student.todayDelivery?.status === 'AtCollectionHub' || student.todayDelivery?.status === 'SortedForSchool' || student.todayDelivery?.status === 'DeliveredToSchool'">
+                <div class="step-node">
+                  @if (student.todayDelivery?.status === 'CollectedFromHome' || student.todayDelivery?.status === 'AtCollectionHub' || student.todayDelivery?.status === 'SortedForSchool' || student.todayDelivery?.status === 'DeliveredToSchool') {
+                    ✔
+                  } @else {
+                    2
+                  }
+                </div>
+                <div class="step-text">
+                  <strong>Picked Up from Doorstep</strong>
+                  <span>
+                    @if (student.todayDelivery?.collectedAt) {
+                      Collected at {{ student.todayDelivery?.collectedAt | date:'shortTime' }}
+                    } @else {
+                      Rider arriving between 8:30 - 9:30 AM
+                    }
+                  </span>
+                </div>
+              </div>
+
+              <!-- Step 3: Hub Segregation -->
+              <div class="step-item" [class.completed]="student.todayDelivery?.status === 'AtCollectionHub' || student.todayDelivery?.status === 'SortedForSchool' || student.todayDelivery?.status === 'DeliveredToSchool'">
+                <div class="step-node">
+                  @if (student.todayDelivery?.status === 'AtCollectionHub' || student.todayDelivery?.status === 'SortedForSchool' || student.todayDelivery?.status === 'DeliveredToSchool') {
+                    ✔
+                  } @else {
+                    3
+                  }
+                </div>
+                <div class="step-text">
+                  <strong>Collection Hub Sorted</strong>
+                  <span>
+                    @if (student.todayDelivery?.schoolCrateLabel) {
+                      Sorted into {{ student.todayDelivery?.schoolCrateLabel }}
+                    } @else {
+                      Segregated school-wise via QR scanning
+                    }
+                  </span>
+                </div>
+              </div>
+
+              <!-- Step 4: School Delivery -->
+              <div class="step-item" [class.completed]="student.todayDelivery?.status === 'DeliveredToSchool'">
+                <div class="step-node">
+                  @if (student.todayDelivery?.status === 'DeliveredToSchool') {
+                    ✔
+                  } @else {
+                    4
+                  }
+                </div>
+                <div class="step-text">
+                  <strong>Delivered to School</strong>
+                  <span>
+                    @if (student.todayDelivery?.status === 'DeliveredToSchool') {
+                      Delivered safely at school desk!
+                    } @else {
+                      Arriving before lunch bell (11:45 AM)
+                    }
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          }
+        </div>
+
+        <!-- Quick Absence Button -->
+        <div class="card absence-card">
+          <h4>Need to pause tomorrow's tiffin?</h4>
+          <p class="sub-text">Marking absent before morning cutoff (7:30 AM) ensures riders do not disturb you and saves your meal credit.</p>
+          <div class="absence-row">
+            <input type="date" [(ngModel)]="absenceDate" />
+            <button class="btn-mark-absent" (click)="markAbsent()">Mark Absent</button>
+          </div>
+        </div>
+
+      }
+
+      <!-- TAB 2: SUBSCRIPTION & LEAVE -->
+      @if (currentTab() === 'subscription') {
+        <div class="card sub-details-card">
+          <h3>Subscription & Meals Status</h3>
+          
+          <div class="meal-meter">
+            <div class="meter-circle">
+              <span class="large-num">{{ student.activeSubscription?.remainingDays }}</span>
+              <span class="sub-label">Meals Left</span>
+            </div>
+            <div class="meter-details">
+              <div><strong>Plan:</strong> {{ student.activeSubscription?.planName }}</div>
+              <div><strong>Total Package:</strong> {{ student.activeSubscription?.totalDays }} Days</div>
+              <div><strong>Status:</strong> <span class="badge-active">{{ student.activeSubscription?.status }}</span></div>
+              <div><strong>Valid Until:</strong> {{ student.activeSubscription?.endDate }}</div>
+            </div>
+          </div>
+
+          <button class="btn-primary-large" (click)="renewSubscription()">
+            💳 Renew 22 Meals Plan (₹2,200)
+          </button>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <h3>Schedule Absence / School Vacation</h3>
+          <p class="sub-text">Select any date to pause service. Pausing never wastes a paid meal.</p>
+          
+          <div class="form-group" style="margin-top: 12px;">
+            <label>Absence Date:</label>
+            <input type="date" [(ngModel)]="absenceDate" />
+          </div>
+          <div class="form-group" style="margin-top: 10px;">
+            <label>Reason:</label>
+            <select [(ngModel)]="absenceReason">
+              <option value="School Holiday">School Holiday / Weekend</option>
+              <option value="Student Sick Leave">Student Sick Leave</option>
+              <option value="Family Vacation">Family Vacation</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <button class="btn-mark-absent" style="width: 100%; margin-top: 14px;" (click)="markAbsent()">
+            Submit Absence
+          </button>
+        </div>
+      }
+
+      <!-- TAB 3: QR BOX STICKER -->
+      @if (currentTab() === 'qr-badge') {
+        <div class="card qr-box-card">
+          <h3>Tiffin Box QR Tag</h3>
+          <p class="sub-text">Affix this waterproof QR code to the child's tiffin box. Riders and hub staff scan this at every step.</p>
+
+          <div class="printable-badge">
+            <div class="badge-header">
+              <span class="badge-logo">🍱 TiffinService</span>
+              <span class="badge-school">{{ student.schoolCode }}</span>
+            </div>
+            
+            <div class="badge-center">
+              <img [src]="getQrBadgeUrl(student.id)" alt="Tiffin QR Code" class="qr-image" />
+            </div>
+
+            <div class="badge-footer">
+              <div class="student-title">{{ student.fullName }}</div>
+              <div class="class-text">{{ student.schoolName }} • {{ student.gradeSection }}</div>
+              <div class="token-id">ID: {{ student.qrCodeToken }}</div>
+            </div>
+          </div>
+
+          <button class="btn-print" onclick="window.print()">🖨️ Print Waterproof Sticker</button>
+        </div>
+      }
+
+    }
+
+    <!-- TAB 4: ENROLL NEW CHILD -->
+    @if (currentTab() === 'register') {
+      <div class="card">
+        <h3>Enroll New Student</h3>
+        <p class="sub-text">Add your child to start hot home-to-school tiffin delivery.</p>
+
+        <form (submit)="registerChild(); $event.preventDefault()" style="margin-top: 16px;">
+          <div class="form-group">
+            <label>Student Full Name:</label>
+            <input type="text" [(ngModel)]="regFullName" name="regFullName" placeholder="e.g. Kabir Sharma" required />
+          </div>
+
+          <div class="form-group">
+            <label>Select School:</label>
+            <select [(ngModel)]="regSchoolId" name="regSchoolId" required>
+              <option value="">-- Choose School --</option>
+              @for (sc of schools(); track sc.id) {
+                <option [value]="sc.id">{{ sc.name }} ({{ sc.code }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Select Home Pickup Area:</label>
+            <select [(ngModel)]="regAreaId" name="regAreaId" required>
+              <option value="">-- Choose Area --</option>
+              @for (ar of areas(); track ar.id) {
+                <option [value]="ar.id">{{ ar.name }} ({{ ar.cityName }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Grade / Section:</label>
+              <input type="text" [(ngModel)]="regGrade" name="regGrade" placeholder="e.g. 5-B" required />
+            </div>
+            <div class="form-group">
+              <label>Roll Number (optional):</label>
+              <input type="text" [(ngModel)]="regRoll" name="regRoll" placeholder="e.g. 18" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Home Address (Pickup Location):</label>
+            <input type="text" [(ngModel)]="regAddress" name="regAddress" placeholder="Flat, Building, Street..." required />
+          </div>
+
+          <div class="form-group">
+            <label>Landmark:</label>
+            <input type="text" [(ngModel)]="regLandmark" name="regLandmark" placeholder="Near Temple / Garden..." />
+          </div>
+
+          <button type="submit" class="btn-primary-large" style="margin-top: 16px;">
+            🎉 Enroll & Activate Subscription (₹2,200)
+          </button>
+        </form>
+      </div>
+    }
+
+  </main>
+</div>

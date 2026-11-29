@@ -1,0 +1,418 @@
+.rider-shell {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #0b1120;
+}
+
+.rider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background-color: #1e293b;
+  border-bottom: 1px solid #334155;
+}
+
+.rider-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rider-avatar {
+  font-size: 28px;
+  background: #334155;
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+
+.rider-info h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.rider-sub {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.rider-switch select {
+  font-size: 12px;
+  padding: 6px 8px;
+  background: #0f172a;
+  border: 1px solid #475569;
+}
+
+.shift-banner {
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 16px;
+  background: #111827;
+  border-bottom: 1px solid #1f2937;
+}
+
+.shift-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.shift-stat .label {
+  font-size: 11px;
+  color: #9ca3af;
+  text-transform: uppercase;
+}
+
+.shift-stat .val {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f3f4f6;
+  margin-top: 2px;
+}
+
+.text-green { color: #10b981 !important; }
+
+/* Mobile Tabs */
+.rider-tabs {
+  display: flex;
+  background: #1e293b;
+  padding: 6px;
+  gap: 6px;
+}
+
+.rider-tabs button {
+  flex: 1;
+  padding: 10px;
+  font-size: 13px;
+  background: transparent;
+  color: #94a3b8;
+  border-radius: 8px;
+}
+
+.rider-tabs button.active {
+  background: #0284c7;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.rider-content {
+  flex: 1;
+  padding: 16px;
+}
+
+/* Pickup Cards */
+.pickups-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pickup-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pickup-card.collected {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.school-pill {
+  background: #3b82f6;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.student-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 4px 0 2px 0;
+}
+
+.grade-label {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.status-badge.collected {
+  background: #065f46;
+  color: #6ee7b7;
+}
+
+.status-badge.scheduled {
+  background: #475569;
+  color: #f1f5f9;
+}
+
+.status-badge.failed {
+  background: #7f1d1d;
+  color: #fca5a5;
+}
+
+.address-box {
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+  color: #e2e8f0;
+  line-height: 1.4;
+}
+
+.pin-icon {
+  font-size: 14px;
+}
+
+.landmark {
+  font-size: 12px;
+  color: #94a3b8;
+  padding-left: 20px;
+}
+
+.parent-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  border-top: 1px solid #334155;
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.btn-call {
+  background: #0284c7;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.btn-scan {
+  flex: 2;
+  background: #10b981;
+  color: #000000;
+  font-weight: 700;
+  padding: 12px;
+}
+
+.btn-door-locked {
+  flex: 1;
+  background: #334155;
+  color: #f8fafc;
+  padding: 12px;
+}
+
+/* Hub Drop */
+.hub-summary-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.collected-counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 20px 0;
+  background: #0f172a;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.collected-counter .number {
+  font-size: 48px;
+  font-weight: 900;
+  color: #38bdf8;
+}
+
+.collected-counter .text {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.btn-submit-hub {
+  width: 100%;
+  background: #38bdf8;
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 14px;
+  margin-top: 16px;
+}
+
+/* Crate Card */
+.crate-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.crate-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.school-tag {
+  background: #a855f7;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.crate-body .meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.btn-deliver-school {
+  width: 100%;
+  background: #10b981;
+  color: #000;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 12px;
+  margin-top: 10px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.scan-modal {
+  background: #1e293b;
+  border-radius: 16px;
+  padding: 20px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.scan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.btn-close {
+  background: transparent;
+  color: #94a3b8;
+  font-size: 18px;
+}
+
+.scanner-viewfinder {
+  height: 180px;
+  background: #0f172a;
+  border: 2px solid #38bdf8;
+  border-radius: 12px;
+  margin: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.laser-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: scan 2s infinite linear;
+}
+
+@keyframes scan {
+  0% { top: 0%; }
+  50% { top: 100%; }
+  100% { top: 0%; }
+}
+
+.qr-target-icon {
+  font-size: 48px;
+  opacity: 0.3;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.input-group label {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.btn-confirm-pickup {
+  width: 100%;
+  background: #10b981;
+  color: #000;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 14px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #94a3b8;
+}
+
+.btn-refresh {
+  margin-top: 14px;
+  background: #334155;
+  color: #f8fafc;
+  padding: 8px 16px;
+}

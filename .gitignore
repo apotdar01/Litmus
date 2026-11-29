@@ -1,0 +1,55 @@
+# .NET / Visual Studio
+.vs/
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+[Pp]ublish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.trx
+*.coverage
+*.coveragexml
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Node / Frontend / Angular
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+
+# Databases & Logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# IDEs & Editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini

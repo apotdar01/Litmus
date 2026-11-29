@@ -1,0 +1,23 @@
+{
+  "name": "tiffin-delivery-platform",
+  "version": "1.0.0",
+  "description": "School Tiffin Delivery Platform (.NET 10 + Angular & Capacitor JS)",
+  "scripts": {
+    "start:backend": "dotnet run --project backend/src/TiffinService.Api/TiffinService.Api.csproj --urls=http://localhost:5000",
+    "test:backend": "dotnet test backend/TiffinService.slnx",
+    "start:admin": "npm run start:admin --prefix frontend",
+    "start:rider": "npm run start:rider --prefix frontend",
+    "start:parent": "npm run start:parent --prefix frontend",
+    "build:frontend": "npm run build:all --prefix frontend",
+    "build:backend": "dotnet build backend/TiffinService.slnx"
+  },
+  "keywords": [
+    "tiffin-delivery",
+    "dotnet10",
+    "angular",
+    "capacitor",
+    "azure"
+  ],
+  "author": "",
+  "license": "MIT"
+}
