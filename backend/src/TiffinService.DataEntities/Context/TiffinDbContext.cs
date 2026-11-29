@@ -85,12 +85,12 @@ public class TiffinDbContext : DbContext
             .HasOne(d => d.CollectionRider)
             .WithMany(r => r.AssignedPickups)
             .HasForeignKey(d => d.CollectionRiderId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.NoAction);
 
         modelBuilder.Entity<DailyDelivery>()
             .HasOne(d => d.DeliveryRider)
             .WithMany(r => r.AssignedSchoolDeliveries)
             .HasForeignKey(d => d.DeliveryRiderId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }
