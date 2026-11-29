@@ -1,16 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
-    <ProjectReference Include="..\TiffinService.Application\TiffinService.Application.csproj" />
-    <ProjectReference Include="..\TiffinService.Infrastructure\TiffinService.Infrastructure.csproj" />
+    <ProjectReference Include="..\TiffinService.BusinessLogicLayer\TiffinService.BusinessLogicLayer.csproj" />
+    <ProjectReference Include="..\TiffinService.BusinessEntities\TiffinService.BusinessEntities.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
     <PackageReference Include="Microsoft.OpenApi" Version="2.12.2" />
-    <PackageReference Include="QRCoder" Version="1.8.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
   </ItemGroup>

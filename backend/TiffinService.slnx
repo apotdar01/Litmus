@@ -1,9 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/TiffinService.Api/TiffinService.Api.csproj" />
-    <Project Path="src/TiffinService.Application/TiffinService.Application.csproj" />
-    <Project Path="src/TiffinService.Domain/TiffinService.Domain.csproj" />
-    <Project Path="src/TiffinService.Infrastructure/TiffinService.Infrastructure.csproj" />
+    <Project Path="src/TiffinService.BusinessLogicLayer/TiffinService.BusinessLogicLayer.csproj" />
+    <Project Path="src/TiffinService.RepositoryLayer/TiffinService.RepositoryLayer.csproj" />
+    <Project Path="src/TiffinService.DataEntities/TiffinService.DataEntities.csproj" />
+    <Project Path="src/TiffinService.BusinessEntities/TiffinService.BusinessEntities.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TiffinService.Tests/TiffinService.Tests.csproj" />

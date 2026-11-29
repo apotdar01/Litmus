@@ -22,9 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\TiffinService.Application\TiffinService.Application.csproj" />
-    <ProjectReference Include="..\..\src\TiffinService.Domain\TiffinService.Domain.csproj" />
-    <ProjectReference Include="..\..\src\TiffinService.Infrastructure\TiffinService.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\TiffinService.BusinessLogicLayer\TiffinService.BusinessLogicLayer.csproj" />
+    <ProjectReference Include="..\..\src\TiffinService.RepositoryLayer\TiffinService.RepositoryLayer.csproj" />
+    <ProjectReference Include="..\..\src\TiffinService.DataEntities\TiffinService.DataEntities.csproj" />
+    <ProjectReference Include="..\..\src\TiffinService.BusinessEntities\TiffinService.BusinessEntities.csproj" />
   </ItemGroup>
 
 </Project>

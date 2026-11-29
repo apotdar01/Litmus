@@ -1,39 +1,18 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using TiffinService.Api.Hubs;
-using TiffinService.Application.Interfaces;
-using TiffinService.Application.Services;
-using TiffinService.Infrastructure.Persistence;
-using TiffinService.Infrastructure.Services;
+using TiffinService.BusinessLogicLayer;
+using TiffinService.RepositoryLayer;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Database Configuration (Azure SQL or SQLite local)
-var azureSqlConn = builder.Configuration.GetConnectionString("AzureSql");
-var defaultConn = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=tiffin_service.db";
+// 1. Repository & Database Configuration (Azure SQL or SQLite local)
+builder.Services.AddRepositoryLayer(builder.Configuration);
 
-builder.Services.AddDbContext<TiffinDbContext>(options =>
-{
-    if (!string.IsNullOrWhiteSpace(azureSqlConn))
-    {
-        options.UseSqlServer(azureSqlConn);
-    }
-    else
-    {
-        options.UseSqlite(defaultConn);
-    }
-});
-
-builder.Services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<TiffinDbContext>());
-
-// 2. Application Services
-builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<IQrService, QrService>();
-builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddScoped<IManifestService, ManifestService>();
+// 2. Business Logic Layer Services
+builder.Services.AddBusinessLogicLayer();
 
 // 3. SignalR for Real-time delivery push
 builder.Services.AddSignalR();
@@ -106,11 +85,7 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 // Auto-migrate and seed sample data on startup
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<TiffinDbContext>();
-    await DbInitializer.SeedAsync(db);
-}
+await app.Services.InitializeDatabaseAsync();
 
 app.UseSwagger();
 app.UseSwaggerUI(c =>

@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using TiffinService.Application.DTOs;
-using TiffinService.Application.Interfaces;
-using TiffinService.Domain;
+using TiffinService.BusinessEntities.DTOs;
+using TiffinService.BusinessLogicLayer.Interfaces;
 
 namespace TiffinService.Api.Controllers;
 
@@ -11,12 +9,12 @@ namespace TiffinService.Api.Controllers;
 public class HubController : ControllerBase
 {
     private readonly IManifestService _manifestService;
-    private readonly IApplicationDbContext _context;
+    private readonly IHubService _hubService;
 
-    public HubController(IManifestService manifestService, IApplicationDbContext context)
+    public HubController(IManifestService manifestService, IHubService hubService)
     {
         _manifestService = manifestService;
-        _context = context;
+        _hubService = hubService;
     }
 
     [HttpPost("segregate-scan")]
@@ -32,27 +30,6 @@ public class HubController : ControllerBase
     }
 
     [HttpGet("summary")]
-    public async Task<IActionResult> GetHubSummary([FromQuery] Guid hubId)
-    {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-
-        var stats = await _context.DailyDeliveries
-            .Include(d => d.Student)
-                .ThenInclude(s => s.School)
-            .Where(d => d.DeliveryDate == today)
-            .GroupBy(d => new { d.Student.School.Id, d.Student.School.Name, d.Student.School.Code })
-            .Select(g => new
-            {
-                SchoolId = g.Key.Id,
-                SchoolName = g.Key.Name,
-                SchoolCode = g.Key.Code,
-                TotalExpected = g.Count(d => d.Status != DailyTiffinStatus.AbsentByParent),
-                AtHub = g.Count(d => d.Status == DailyTiffinStatus.AtCollectionHub),
-                Sorted = g.Count(d => d.Status == DailyTiffinStatus.SortedForSchool),
-                Delivered = g.Count(d => d.Status == DailyTiffinStatus.DeliveredToSchool)
-            })
-            .ToListAsync();
-
-        return Ok(stats);
-    }
+    public async Task<ActionResult<List<HubSchoolSummaryDto>>> GetHubSummary([FromQuery] Guid hubId)
+        => Ok(await _hubService.GetHubSummaryAsync(hubId));
 }

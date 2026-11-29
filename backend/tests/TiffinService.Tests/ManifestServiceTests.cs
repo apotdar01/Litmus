@@ -1,12 +1,12 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using TiffinService.Application.Interfaces;
-using TiffinService.Application.Services;
-using TiffinService.Domain;
-using TiffinService.Domain.Entities;
-using TiffinService.Infrastructure.Persistence;
-using Xunit;
+using TiffinService.BusinessLogicLayer.Interfaces;
+using TiffinService.BusinessLogicLayer.Services;
+using TiffinService.DataEntities;
+using TiffinService.DataEntities.Context;
+using TiffinService.DataEntities.Entities;
+using TiffinService.RepositoryLayer.Repositories;
 
 namespace TiffinService.Tests;
 
@@ -25,9 +25,10 @@ public class ManifestServiceTests
     {
         // Arrange
         using var context = GetInMemoryDbContext();
+        using var unitOfWork = new UnitOfWork(context);
         var mockQr = new Mock<IQrService>();
         var mockNotif = new Mock<INotificationService>();
-        var service = new ManifestService(context, mockQr.Object, mockNotif.Object);
+        var service = new ManifestService(unitOfWork, mockQr.Object, mockNotif.Object);
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
@@ -72,9 +73,10 @@ public class ManifestServiceTests
     {
         // Arrange
         using var context = GetInMemoryDbContext();
+        using var unitOfWork = new UnitOfWork(context);
         var mockQr = new Mock<IQrService>();
         var mockNotif = new Mock<INotificationService>();
-        var service = new ManifestService(context, mockQr.Object, mockNotif.Object);
+        var service = new ManifestService(unitOfWork, mockQr.Object, mockNotif.Object);
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var city = new City { Id = Guid.NewGuid(), Name = "Mumbai" };

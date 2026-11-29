@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using TiffinService.Application.DTOs;
-using TiffinService.Application.Interfaces;
+using TiffinService.BusinessEntities.DTOs;
+using TiffinService.BusinessLogicLayer.Interfaces;
 
 namespace TiffinService.Api.Controllers;
 
