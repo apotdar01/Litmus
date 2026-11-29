@@ -1,29 +1,26 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using TiffinService.BusinessLogicLayer.Interfaces;
+using TiffinService.BusinessLogicLayer.Options;
 using TiffinService.DataEntities.Entities;
 
 namespace TiffinService.BusinessLogicLayer.Services;
 
 public class TokenService : ITokenService
 {
-    private readonly IConfiguration _configuration;
+    private readonly JwtOptions _jwtOptions;
 
-    public TokenService(IConfiguration configuration)
+    public TokenService(IOptions<JwtOptions> jwtOptions)
     {
-        _configuration = configuration;
+        _jwtOptions = jwtOptions.Value;
     }
 
     public string GenerateJwtToken(User user, Guid? profileId)
     {
-        var secret = _configuration["Jwt:Secret"] ?? "TiffinSuperSecretSigningKeyForEnterpriseAzurePlatform2026!#SecureToken123456";
-        var issuer = _configuration["Jwt:Issuer"] ?? "TiffinServiceApi";
-        var audience = _configuration["Jwt:Audience"] ?? "TiffinServiceClients";
-
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.Secret));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var claims = new List<Claim>
@@ -36,10 +33,10 @@ public class TokenService : ITokenService
         };
 
         var token = new JwtSecurityToken(
-            issuer: issuer,
-            audience: audience,
+            issuer: _jwtOptions.Issuer,
+            audience: _jwtOptions.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(30),
+            expires: DateTime.UtcNow.AddDays(_jwtOptions.ExpirationDays),
             signingCredentials: creds
         );
 

@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using TiffinService.Api.Hubs;
 using TiffinService.BusinessLogicLayer;
+using TiffinService.BusinessLogicLayer.Options;
 using TiffinService.RepositoryLayer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,9 +19,9 @@ builder.Services.AddBusinessLogicLayer();
 builder.Services.AddSignalR();
 
 // 4. JWT Authentication
-var jwtSecret = builder.Configuration["Jwt:Secret"] ?? "TiffinSuperSecretSigningKeyForEnterpriseAzurePlatform2026!#SecureToken123456";
-var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "TiffinServiceApi";
-var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "TiffinServiceClients";
+var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
+builder.Services.Configure<JwtOptions>(jwtSection);
+var jwtOptions = jwtSection.Get<JwtOptions>() ?? new JwtOptions();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -31,9 +32,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtIssuer,
-            ValidAudience = jwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
+            ValidIssuer = jwtOptions.Issuer,
+            ValidAudience = jwtOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Secret))
         };
     });
 

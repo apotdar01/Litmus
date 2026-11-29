@@ -1,8 +1,8 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Moq;
+using Microsoft.Extensions.Options;
 using TiffinService.BusinessEntities.DTOs;
+using TiffinService.BusinessLogicLayer.Options;
 using TiffinService.BusinessLogicLayer.Services;
 using TiffinService.DataEntities.Context;
 using TiffinService.RepositoryLayer.Repositories;
@@ -24,12 +24,14 @@ public class LayerServicesTests
     {
         using var context = GetInMemoryDbContext();
         using var unitOfWork = new UnitOfWork(context);
-        var mockConfig = new Mock<IConfiguration>();
-        mockConfig.Setup(c => c["Jwt:Secret"]).Returns("TiffinSuperSecretSigningKeyForEnterpriseAzurePlatform2026!#SecureToken123456");
-        mockConfig.Setup(c => c["Jwt:Issuer"]).Returns("TiffinServiceApi");
-        mockConfig.Setup(c => c["Jwt:Audience"]).Returns("TiffinServiceClients");
+        var jwtOptions = Options.Create(new JwtOptions
+        {
+            Secret = "TiffinSuperSecretSigningKeyForEnterpriseAzurePlatform2026!#SecureToken123456",
+            Issuer = "TiffinServiceApi",
+            Audience = "TiffinServiceClients"
+        });
 
-        var tokenService = new TokenService(mockConfig.Object);
+        var tokenService = new TokenService(jwtOptions);
         var authService = new AuthService(unitOfWork, tokenService);
 
         var registerResult = await authService.RegisterParentAsync(new RegisterParentRequest(
