@@ -8,6 +8,7 @@
     "start:rider": "ng serve rider-app --port 4201",
     "start:parent": "ng serve parent-app --port 4202",
     "build": "ng build",
+    "build:admin": "ng build admin-portal",
     "build:all": "ng build admin-portal && ng build rider-app && ng build parent-app",
     "cap:sync:rider": "cd projects/rider-app && npx cap sync",
     "cap:sync:parent": "cd projects/parent-app && npx cap sync",
