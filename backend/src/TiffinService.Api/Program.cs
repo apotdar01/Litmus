@@ -1,13 +1,33 @@
-using System.Text;
+using Azure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Azure.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Configuration.AzureAppConfiguration;
+using System.Text;
 using TiffinService.Api.Hubs;
 using TiffinService.BusinessLogicLayer;
 using TiffinService.BusinessLogicLayer.Options;
 using TiffinService.RepositoryLayer;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// 0. Azure App Configuration & Key Vault (System-Assigned Managed Identity)
+var appConfigEndpoint = builder.Configuration["AzureAppConfig:Endpoint"];
+if (!string.IsNullOrWhiteSpace(appConfigEndpoint))
+{
+    var credential = new DefaultAzureCredential();
+    builder.Configuration.AddAzureAppConfiguration(options =>
+    {
+        options.Connect(new Uri(appConfigEndpoint), credential)
+               .Select(KeyFilter.Any, "tiffin")
+               .ConfigureKeyVault(kv =>
+               {
+                   kv.SetCredential(credential);
+               });
+    });
+}
 
 // 1. Repository & Database Configuration (Azure SQL or SQLite local)
 builder.Services.AddRepositoryLayer(builder.Configuration);
