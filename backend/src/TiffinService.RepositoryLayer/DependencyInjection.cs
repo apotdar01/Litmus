@@ -18,7 +18,8 @@ public static class DependencyInjection
         {
             if (!string.IsNullOrWhiteSpace(azureSqlConn))
             {
-                options.UseSqlServer(azureSqlConn);
+                options.UseSqlServer(azureSqlConn, sql =>
+                    sql.MigrationsHistoryTable("__EFMigrationsHistory", "tiffin"));
             }
             else
             {

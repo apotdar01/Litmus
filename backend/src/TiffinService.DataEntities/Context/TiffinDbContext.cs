@@ -28,6 +28,17 @@ public class TiffinDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.HasDefaultSchema("tiffin");
+
+        // Decimal precision for SQL Server
+        modelBuilder.Entity<Subscription>()
+            .Property(s => s.PricePaid)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<PaymentRecord>()
+            .Property(p => p.Amount)
+            .HasPrecision(18, 2);
+
         // User indexes
         modelBuilder.Entity<User>()
             .HasIndex(u => u.PhoneNumber)

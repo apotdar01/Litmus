@@ -86,4 +86,15 @@ public class LayerServicesTests
         badgeResult.IsSuccess.Should().BeTrue();
         badgeResult.Data!.Length.Should().BeGreaterThan(0);
     }
+
+    [Fact]
+    public void TiffinDbContext_ShouldUseTiffinAsDefaultSchemaForAllEntities()
+    {
+        using var context = GetInMemoryDbContext();
+
+        context.Model.GetDefaultSchema().Should().Be("tiffin");
+        var entityTypes = context.Model.GetEntityTypes().ToList();
+        entityTypes.Should().HaveCount(14);
+        entityTypes.Should().OnlyContain(e => e.GetSchema() == "tiffin");
+    }
 }

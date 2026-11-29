@@ -7,7 +7,12 @@ public static class DbInitializer
 {
     public static async Task SeedAsync(TiffinDbContext context)
     {
-        await context.Database.EnsureCreatedAsync();
+        // On SQL Server, schema/tables are created manually via SQL script rather than EnsureCreatedAsync()
+        // because EnsureCreatedAsync() skips creation if the database already contains tables from another program.
+        if (!context.Database.IsSqlServer())
+        {
+            await context.Database.EnsureCreatedAsync();
+        }
 
         if (await context.Users.AnyAsync())
         {
